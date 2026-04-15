@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Cliente {
+  id             String           @id
+  nombre         String
+  cedula         String
+  limiteCredito  String
+  estado         String
+  transacciones  Transaccion[]
+  asientosLocales AsientoLocal[]
+}
+
+model DocumentoTipo {
+  id             String @id
+  descripcion    String
+  cuentaContable String
+  estado         String
+}
+
+model Transaccion {
+  id                        String    @id
+  tipoMovimiento            String
+  tipoDocumento             String
+  numeroDocumento           String
+  fecha                     String
+  clienteId                 String
+  monto                     String
+  cuentaPrincipalCodigo     String
+  cuentaContraDebitoCodigo  String
+  cuentaContraCreditoCodigo String
+  monedaId                  String
+  auxiliarId                String
+  asientoContableId         Int?
+  contabilidadSyncAt        DateTime?
+  contabilidadSyncError     String?
+  cliente                   Cliente   @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+}
+
+model AsientoLocal {
+  id                     String    @id
+  descripcion            String
+  clienteId              String
+  cuentaContable         String
+  tipoMovimiento         String
+  monto                  String
+  fecha                  String
+  estado                 String
+  asientoContableId      Int?
+  contabilidadSyncAt     DateTime?
+  contabilidadSyncError  String?
+  cliente                Cliente   @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+}
+
+model ContabilidadConfig {
+  id                          Int     @id @default(1)
+  enabled                     Boolean @default(true)
+  auxiliarId                  Int     @default(5)
+  monedaId                    Int     @default(1)
+  tasaCambio                  Float   @default(1)
+  cuentaCxCCodigo             String  @default("1102-01")
+  cuentaContraDebitoCodigo    String  @default("2101-02")
+  cuentaContraCreditoCodigo   String  @default("1101-01")
+  cuentaContraAsientoDbCodigo String  @default("2101-02")
+  cuentaContraAsientoCrCodigo String  @default("1101-01")
+}
